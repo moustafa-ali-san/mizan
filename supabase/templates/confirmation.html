@@ -1,0 +1,11 @@
+<div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.6">
+  <h2>تأكيد حسابك في ميزان</h2>
+  <p>اضغط الرابط لتأكيد بريدك الإلكتروني. إن لم تطلب إنشاء حساب فتجاهل هذه الرسالة.</p>
+  <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&locale={{ .Data.locale }}">تأكيد البريد الإلكتروني</a></p>
+</div>
+<hr>
+<div dir="ltr" style="font-family: Arial, sans-serif; line-height: 1.6">
+  <h2>Confirm your MIZAN account</h2>
+  <p>Open the link to confirm your email. If you did not sign up, ignore this message.</p>
+  <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&locale={{ .Data.locale }}">Confirm email</a></p>
+</div>

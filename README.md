@@ -1,2 +1,65 @@
-# mizan
-A personal finance management and decision-support web application that connects six practical financial tools through a shared, cash-basis financial data model.
+# MIZAN
+
+A private, bilingual (Arabic first, RTL) personal finance workspace. Every figure comes from the user's own records and documented formulas. There is no AI and no bank connection, and nothing is sold.
+
+The product contract lives in [`docs/product/`](docs/product) and [`CLAUDE.md`](CLAUDE.md). Work is gated by stage. This repository currently contains **Stage 1: the foundation**.
+
+## What Stage 1 delivers
+
+- **Accounts:** sign up with email confirmation, sign in, forgot and reset password, change password (the current password is checked again), sign out, and sign out of all devices.
+- **Workspace setup:** onboarding (language, main currency, timezone, financial month start day), plus profile and preferences settings with theme and number style.
+- **Database:** Postgres schema `app` with Row Level Security enabled and forced on every table. Column-level grants stop mass assignment, rows are created by a trigger, and an activity log records actions without payloads.
+- **Design system:** Tailwind 4 tokens with light and dark themes, logical (RTL-safe) layout, accessible form controls and IBM Plex Sans Arabic.
+- **Money engine** (`src/engine/money`): exact integer minor units, half-up conversion with decimal.js, and lossless allocation. It is pure TypeScript, and lint stops it from importing UI or database code.
+- **Security:** a per-request nonce Content Security Policy, strict headers, safe redirects, and an allowlist logger (no amounts or emails in logs). A build check stops secrets reaching the browser bundle.
+
+## Stack
+
+Next.js 16.5 (App Router, `src/proxy.ts`) · React 19 · TypeScript strict · Supabase (Auth, Postgres 17, RLS, SQL migrations, pgTAP) · Tailwind CSS 4 · next-intl · Zod 4 · decimal.js · Vitest + fast-check · Playwright + axe.
+
+## Run it locally
+
+Needs Node 22.12+, pnpm 10 and Docker.
+
+```bash
+pnpm install
+pnpm db:start                 # local Supabase: Postgres, Auth, Mailpit (http://127.0.0.1:54324)
+cp .env.example .env.local    # then paste the publishable and secret keys printed by db:start
+pnpm dev                      # http://localhost:3000
+```
+
+Sign-up emails arrive in the local Mailpit inbox.
+
+## Tests
+
+| Command | What it proves |
+| --- | --- |
+| `pnpm lint` / `pnpm typecheck` | Code rules, engine import boundary, strict types |
+| `pnpm test` | Unit and property tests: money engine, schemas, logger, redirects, CSP, translations |
+| `pnpm test:db` | pgTAP: RLS coverage on every table, cross-user isolation, grants and constraints |
+| `pnpm test:integration` | Isolation through the real public API, as a browser would call it |
+| `pnpm build && pnpm check:bundle` | Production build, and no secret-like strings in browser files |
+| `pnpm test:e2e` | Full journeys in Chromium (desktop and phone), RTL, security headers, axe WCAG 2.1 AA |
+| `pnpm verify` | All of the above, in order |
+
+For E2E, either run `pnpm exec playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a local Chrome.
+
+## Layout
+
+```
+supabase/migrations/   SQL migrations (schema, RLS, grants, triggers, self-check)
+supabase/tests/        pgTAP database security tests
+supabase/templates/    Bilingual auth emails
+src/app/[locale]/      Pages (public, auth, app)
+src/features/          Auth and settings: schemas, server actions, queries, forms
+src/engine/            Pure calculation code (no framework imports)
+src/lib/               Supabase clients, auth guard, security helpers, logger
+src/components/        Design-system components and app shell
+messages/              Arabic and English strings
+tests/                 Unit, integration and E2E tests
+docs/                  Product contract and architecture decisions
+```
+
+## Deployment
+
+Nothing is deployed. Hosted Supabase and Vercel projects are created only after explicit approval (see `docs/adr/0001-stage-1-foundation.md`).
