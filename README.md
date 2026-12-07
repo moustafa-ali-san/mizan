@@ -2,7 +2,7 @@
 
 A private, bilingual (Arabic first, RTL) personal finance workspace. Every figure comes from the user's own records and documented formulas. There is no AI and no bank connection, and nothing is sold.
 
-The product contract lives in [`docs/product/`](docs/product) and [`CLAUDE.md`](CLAUDE.md). Work is gated by stage. This repository currently contains **Stage 1: the foundation**.
+The product contract lives in [`docs/product/`](docs/product) and [`CLAUDE.md`](CLAUDE.md). Work is gated by stage. This repository currently contains **Stage 1: the foundation** and **Stage 2: the shared financial core and dashboard**.
 
 ## What Stage 1 delivers
 
@@ -12,6 +12,17 @@ The product contract lives in [`docs/product/`](docs/product) and [`CLAUDE.md`](
 - **Design system:** Tailwind 4 tokens with light and dark themes, logical (RTL-safe) layout, accessible form controls and IBM Plex Sans Arabic.
 - **Money engine** (`src/engine/money`): exact integer minor units, half-up conversion with decimal.js, and lossless allocation. It is pure TypeScript, and lint stops it from importing UI or database code.
 - **Security:** a per-request nonce Content Security Policy, strict headers, safe redirects, and an allowlist logger (no amounts or emails in logs). A build check stops secrets reaching the browser bundle.
+
+## What Stage 2 delivers
+
+- **Accounts:** cash, bank, wallet, savings, card and other, with an opening balance that is never counted as income. Archive and restore.
+- **Transactions:** income, expenses and refunds, each actual or planned, with categories, notes, filters, pagination, confirm-planned and archive. Egyptian pounds only for now.
+- **Transfers** between your own accounts, stored as two linked legs that the database keeps consistent. They never count as income or spending.
+- **Categories:** a bilingual starter set copied to each user, which they can rename, extend and archive.
+- **Dashboard:** cash received, cash paid (after refunds) and net cash flow for the current financial month or any period, spending and income by category, account balances, and planned items kept apart. Every figure links to the transactions behind it.
+- **CSV export** of the filtered transaction list, safe to open in Excel (UTF-8, formula-injection guarded).
+
+Formulas and decisions: [`docs/adr/0002-stage-2-financial-core.md`](docs/adr/0002-stage-2-financial-core.md).
 
 ## Stack
 
@@ -35,7 +46,7 @@ Sign-up emails arrive in the local Mailpit inbox.
 | Command | What it proves |
 | --- | --- |
 | `pnpm lint` / `pnpm typecheck` | Code rules, engine import boundary, strict types |
-| `pnpm test` | Unit and property tests: money engine, schemas, logger, redirects, CSP, translations |
+| `pnpm test` | Unit and property tests: money and cash-flow engines, schemas, periods, CSV, logger, redirects, CSP, translations |
 | `pnpm test:db` | pgTAP: RLS coverage on every table, cross-user isolation, grants and constraints |
 | `pnpm test:integration` | Isolation through the real public API, as a browser would call it |
 | `pnpm build && pnpm check:bundle` | Production build, and no secret-like strings in browser files |
@@ -51,7 +62,7 @@ supabase/migrations/   SQL migrations (schema, RLS, grants, triggers, self-check
 supabase/tests/        pgTAP database security tests
 supabase/templates/    Bilingual auth emails
 src/app/[locale]/      Pages (public, auth, app)
-src/features/          Auth and settings: schemas, server actions, queries, forms
+src/features/          Auth, settings and ledger: schemas, server actions, queries, forms
 src/engine/            Pure calculation code (no framework imports)
 src/lib/               Supabase clients, auth guard, security helpers, logger
 src/components/        Design-system components and app shell

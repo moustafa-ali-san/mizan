@@ -81,21 +81,25 @@ test("full account journey: sign up, confirm, onboard, change settings, sign out
 
   await expect(page.getByText("Your email is confirmed. Welcome to MIZAN.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Finish setting up your workspace" })).toBeVisible();
-  await expect(page.getByText("No financial records yet")).toBeVisible();
+  await expect(page.getByText("Add your first account", { exact: true })).toBeVisible();
   await expectNoA11yViolations(page);
 
   // Onboarding
   await page.getByRole("link", { name: "Start setup" }).click();
   await expect(page).toHaveURL(/\/en\/app\/onboarding/);
   await expectNoA11yViolations(page);
-  await page.locator("#defaultCurrency").selectOption("USD");
+  // D2-3: only EGP can be chosen until multi-currency arrives.
+  await expect(page.locator("#defaultCurrency option")).toHaveText([/EGP/]);
   await page.locator("#timezone").selectOption("Asia/Riyadh");
   await page.locator("#monthStartDay").selectOption("25");
   await page.getByRole("button", { name: "Save and continue" }).click();
+  // With no account yet, onboarding leads straight to adding the first one.
+  await expect(page).toHaveURL(/\/en\/app\/accounts\/new\?first=1$/);
+  await page.getByRole("link", { name: "Skip for now" }).click();
   await expect(page).toHaveURL(/\/en\/app$/);
   await expect(page.getByRole("heading", { name: "Finish setting up your workspace" })).toHaveCount(0);
-  await expect(page.getByText("USD", { exact: false }).first()).toBeVisible();
-  await expect(page.getByText("Asia/Riyadh")).toBeVisible();
+  await page.goto("/en/app/settings/preferences");
+  await expect(page.locator("#timezone")).toHaveValue("Asia/Riyadh");
 
   // Onboarding is done, so its page sends the user back.
   await page.goto("/en/app/onboarding");
