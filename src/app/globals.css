@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* MIZAN design tokens. Light is the default; .dark (set by next-themes) swaps the palette. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: #f6f7f8;
+  --color-surface: #ffffff;
+  --color-ink: #16181d;
+  --color-muted: #4b5260;
+  --color-line: #e1e4e8;
+  --color-line-strong: #cdd1d7;
+  --color-accent: #1f4e8c;
+  --color-accent-strong: #163a69;
+  --color-accent-soft: #e8eef6;
+  --color-on-accent: #ffffff;
+  --color-positive: #1e6b45;
+  --color-positive-soft: #e6f3ec;
+  --color-warning: #8a4b00;
+  --color-warning-soft: #fff4e0;
+  --color-critical: #b3261e;
+  --color-critical-soft: #fcebea;
+  --color-focus: #1f4e8c;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+}
+
+.dark {
+  --color-ground: #0f1115;
+  --color-surface: #181b21;
+  --color-ink: #eceef1;
+  --color-muted: #a9b0bc;
+  --color-line: #2a2f38;
+  --color-line-strong: #3a414d;
+  --color-accent: #7fa8de;
+  --color-accent-strong: #a9c6ec;
+  --color-accent-soft: #1c2a3d;
+  --color-on-accent: #0f1115;
+  --color-positive: #6fc79a;
+  --color-positive-soft: #15291f;
+  --color-warning: #f0b45c;
+  --color-warning-soft: #2e2312;
+  --color-critical: #f2928b;
+  --color-critical-soft: #331a18;
+  --color-focus: #9cc0f0;
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every amount uses tabular figures so columns line up. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

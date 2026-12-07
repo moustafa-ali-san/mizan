@@ -1,0 +1,11 @@
+<div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.6">
+  <h2>إعادة تعيين كلمة المرور</h2>
+  <p>اضغط الرابط لاختيار كلمة مرور جديدة. إن لم تطلب ذلك فتجاهل هذه الرسالة؛ كلمة مرورك الحالية لم تتغير.</p>
+  <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&locale={{ .Data.locale }}">اختيار كلمة مرور جديدة</a></p>
+</div>
+<hr>
+<div dir="ltr" style="font-family: Arial, sans-serif; line-height: 1.6">
+  <h2>Reset your MIZAN password</h2>
+  <p>Open the link to choose a new password. If you did not ask for this, ignore this message; your password has not changed.</p>
+  <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&locale={{ .Data.locale }}">Choose a new password</a></p>
+</div>
