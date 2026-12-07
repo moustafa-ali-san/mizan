@@ -2,7 +2,7 @@
 -- and that anonymous callers see nothing.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 -- Two users, created the same way Supabase Auth creates them (trigger builds their rows).
 insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
@@ -40,7 +40,9 @@ select throws_ok($$ update app.currencies set minor_unit = 0 $$, '42501', null, 
 -- Validation lives in the database too.
 select throws_ok($$ update app.user_preferences set month_start_day = 29 $$, '23514', null, 'month start day above 28 rejected');
 select throws_ok($$ update app.user_preferences set timezone = 'Mars/Olympus' $$, '23514', null, 'unknown timezone rejected');
-select throws_ok($$ update app.user_preferences set default_currency = 'XXX' $$, '23503', null, 'unknown currency rejected');
+-- Stage 2 (D2-3): only enabled currencies may be chosen; unknown ones fail the same check first.
+select throws_ok($$ update app.user_preferences set default_currency = 'XXX' $$, '23514', null, 'unknown currency rejected');
+select throws_ok($$ update app.user_preferences set default_currency = 'USD' $$, '23514', null, 'a currency not enabled yet is rejected');
 select is((select count(*)::int from app.currencies), 7, 'signed-in users can read reference currencies');
 
 -- ---- Back to the owner: B's data is untouched ------------------------------

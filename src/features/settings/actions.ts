@@ -14,10 +14,11 @@ function localeFrom(form: FormData): Locale {
   return isLocale(value) ? value : routing.defaultLocale;
 }
 
-function dbError(code: string | undefined): FormState {
-  // 23503: unknown currency; 23514: check constraint (timezone, month day).
-  if (code === "23503") return { status: "error", fieldErrors: { defaultCurrency: "validation.currency" } };
-  if (code === "23514") return { status: "error", formError: "common.genericError" };
+function dbError(error: { code?: string; message?: string }): FormState {
+  // 23503: unknown currency.
+  if (error.code === "23503") return { status: "error", fieldErrors: { defaultCurrency: "validation.currency" } };
+  // 23514 from the currency trigger: a currency that is not enabled yet (D2-3: EGP only until Stage 4).
+  if (error.code === "23514" && error.message?.includes("is not enabled")) return { status: "error", fieldErrors: { defaultCurrency: "validation.currency" } };
   return { status: "error", formError: "common.genericError" };
 }
 
@@ -34,7 +35,7 @@ export async function updateProfileAction(_prev: FormState, form: FormData): Pro
     .eq("user_id", user.id);
   if (error) {
     log("error", { event: "settings.profile_update_failed", errorCode: error.code });
-    return dbError(error.code);
+    return dbError(error);
   }
   revalidatePath(`/${locale}/app`, "layout");
   return { status: "success", message: "common.saved" };
@@ -61,7 +62,7 @@ export async function updatePreferencesAction(_prev: FormState, form: FormData):
     .eq("user_id", user.id);
   if (error) {
     log("error", { event: "settings.preferences_update_failed", errorCode: error.code });
-    return { ...dbError(error.code), values: raw };
+    return { ...dbError(error), values: raw };
   }
   revalidatePath(`/${current}/app`, "layout");
   if (parsed.data.locale !== current) redirect(`/${parsed.data.locale}/app/settings/preferences?saved=1`);
@@ -88,8 +89,10 @@ export async function completeOnboardingAction(_prev: FormState, form: FormData)
     .eq("user_id", user.id);
   if (error) {
     log("error", { event: "onboarding.save_failed", errorCode: error.code });
-    return { ...dbError(error.code), values: raw };
+    return { ...dbError(error), values: raw };
   }
   revalidatePath(`/${parsed.data.locale}/app`, "layout");
-  redirect(`/${parsed.data.locale}/app`);
+  // Optional next step (Stage 2): add a first account, with a skip link on that page.
+  const { count } = await supabase.from("financial_accounts").select("id", { count: "exact", head: true });
+  redirect(count ? `/${parsed.data.locale}/app` : `/${parsed.data.locale}/app/accounts/new?first=1`);
 }
