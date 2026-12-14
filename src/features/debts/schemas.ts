@@ -22,7 +22,14 @@ const optionalAmount = (currency: string) =>
     .transform((v) => (v.trim() === "" ? "0" : v))
     .pipe(amountField(currency, { allowNegative: true, errorKey: "debts.errors.amount" }))
     .refine((m) => m.minor >= 0n, { error: "debts.errors.amount" });
-const int = (min: number, max: number, key: string) => z.coerce.number({ error: key }).int({ error: key }).min(min, { error: key }).max(max, { error: key });
+// An empty field is missing, never zero.
+const int = (min: number, max: number, key: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: key })
+    .transform(Number)
+    .pipe(z.number({ error: key }).int({ error: key }).min(min, { error: key }).max(max, { error: key }));
 
 /** Form fields for a debt. Only the fields its rate type and minimum rule need are required. */
 export const debtSchema = (currency: string) =>

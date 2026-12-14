@@ -250,7 +250,7 @@ create table app.reduction_plan_items (
   finding_id uuid not null,
   target_minor bigint not null check (target_minor >= 0 and target_minor < 1000000000000000),
   created_at timestamptz not null default now(),
-  unique (plan_id, finding_id),
+  unique (user_id, plan_id, finding_id),
   foreign key (plan_id, user_id) references app.reduction_plans (id, user_id),
   foreign key (finding_id, user_id) references app.audit_findings (id, user_id)
 );

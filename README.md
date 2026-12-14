@@ -2,7 +2,7 @@
 
 A private, bilingual (Arabic first, RTL) personal finance workspace. Every figure comes from the user's own records and documented formulas. There is no AI and no bank connection, and nothing is sold.
 
-The product contract lives in [`docs/product/`](docs/product) and [`CLAUDE.md`](CLAUDE.md). Work is gated by stage. This repository currently contains **Stage 1: the foundation** and **Stage 2: the shared financial core and dashboard**.
+The product contract lives in [`docs/product/`](docs/product) and [`CLAUDE.md`](CLAUDE.md). Work is gated by stage. This repository currently contains **Stage 1: the foundation**, **Stage 2: the shared financial core and dashboard** and **Stage 3: debt management and expense audit**.
 
 ## What Stage 1 delivers
 
@@ -23,6 +23,18 @@ The product contract lives in [`docs/product/`](docs/product) and [`CLAUDE.md`](
 - **CSV export** of the filtered transaction list, safe to open in Excel (UTF-8, formula-injection guarded).
 
 Formulas and decisions: [`docs/adr/0002-stage-2-financial-core.md`](docs/adr/0002-stage-2-financial-core.md).
+
+## What Stage 3 delivers
+
+- **Debts:** loans, cards, instalment plans and personal debts with their exact terms (how interest is stated, promotional rates, minimum payment rule, due day, fees). Terms MIZAN cannot calculate (daily, variable, balloon, unknown) are saved and shown but left out of plans, with the reason. A card debt can follow a credit card account's balance.
+- **Payments:** recorded once, as an expense in "Debt payments" linked to the debt, with the balance taken from your statement. A card that follows an account is paid with a transfer instead.
+- **Payoff strategies:** Snowball, Avalanche and Hybrid compared side by side for a monthly amount, with full month-by-month schedules, warnings (budget below minimums, growing balance, promotional rate ending), CSV export, and saved plans that re-run from their stored inputs and formula version.
+- **Dashboard:** total owed with its balance date, and the minimum payments falling due in the period.
+- **Payee** on every income and expense.
+- **CSV import:** any bank or wallet CSV (UTF-8 or Windows Arabic), column mapping, a server-checked preview with likely duplicates, import, undo, and saved mappings.
+- **Expense audit:** repeated charges, possible duplicates, bank fees and categories up on your own three-month average; accept with a target, snooze or dismiss; spending by month for six months; and a 30-day reduction plan measured from recorded actuals.
+
+Formulas and decisions: [`docs/adr/0003-stage-3-expenses-debt.md`](docs/adr/0003-stage-3-expenses-debt.md).
 
 ## Stack
 
@@ -46,7 +58,8 @@ Sign-up emails arrive in the local Mailpit inbox.
 | Command | What it proves |
 | --- | --- |
 | `pnpm lint` / `pnpm typecheck` | Code rules, engine import boundary, strict types |
-| `pnpm test` | Unit and property tests: money and cash-flow engines, schemas, periods, CSV, logger, redirects, CSP, translations |
+| `pnpm test` | Unit and property tests: money, cash-flow, debt and audit engines, schemas, periods, CSV, logger, redirects, CSP, translations |
+| `pnpm check:debt-reference` | Every debt fixture recomputed by an independent Python `decimal` implementation matches the stored expected results |
 | `pnpm test:db` | pgTAP: RLS coverage on every table, cross-user isolation, grants and constraints |
 | `pnpm test:integration` | Isolation through the real public API, as a browser would call it |
 | `pnpm build && pnpm check:bundle` | Production build, and no secret-like strings in browser files |
