@@ -19,6 +19,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"categories": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"id": string,"kind": Database["app"]['Enums']["category_kind"],"name": string,"sort_order": number,"system_code": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["app"]['Enums']["category_kind"],"name": string,"sort_order"?: number,"system_code"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["app"]['Enums']["category_kind"],"name"?: string,"sort_order"?: number,"system_code"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "categories_system_code_fkey"
+      columns: ["system_code"]
+isOneToOne: false
+      referencedRelation: "system_categories"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"currencies": {
                   Row: {
                     "code": string,"is_active": boolean,"minor_unit": number,"name_ar": string,"name_en": string
@@ -33,6 +53,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"financial_accounts": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"currency": string,"id": string,"kind": Database["app"]['Enums']["account_kind"],"name": string,"opening_balance_minor": number,"opening_date": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"currency": string,"id"?: string,"kind": Database["app"]['Enums']["account_kind"],"name": string,"opening_balance_minor"?: number,"opening_date": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"kind"?: Database["app"]['Enums']["account_kind"],"name"?: string,"opening_balance_minor"?: number,"opening_date"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "financial_accounts_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string | null,"updated_at": string,"user_id": string
@@ -43,6 +83,72 @@ export type Database = {
                   }
                   Update: {
                     "created_at"?: string,"display_name"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"system_categories": {
+                  Row: {
+                    "code": string,"kind": Database["app"]['Enums']["category_kind"],"name_ar": string,"name_en": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"kind": Database["app"]['Enums']["category_kind"],"name_ar": string,"name_en": string,"sort_order": number
+                  }
+                  Update: {
+                    "code"?: string,"kind"?: Database["app"]['Enums']["category_kind"],"name_ar"?: string,"name_en"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"transactions": {
+                  Row: {
+                    "account_id": string,"amount_minor": number,"archived_at": string | null,"category_id": string | null,"created_at": string,"currency": string,"id": string,"kind": Database["app"]['Enums']["transaction_kind"],"note": string | null,"occurred_on": string,"status": Database["app"]['Enums']["value_state"],"transfer_id": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"amount_minor": number,"archived_at"?: string | null,"category_id"?: string | null,"created_at"?: string,"currency": string,"id"?: string,"kind": Database["app"]['Enums']["transaction_kind"],"note"?: string | null,"occurred_on": string,"status"?: Database["app"]['Enums']["value_state"],"transfer_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"amount_minor"?: number,"archived_at"?: string | null,"category_id"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"kind"?: Database["app"]['Enums']["transaction_kind"],"note"?: string | null,"occurred_on"?: string,"status"?: Database["app"]['Enums']["value_state"],"transfer_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transactions_account_id_user_id_currency_fkey"
+      columns: ["account_id","user_id","currency"]
+isOneToOne: false
+      referencedRelation: "financial_accounts"
+      referencedColumns: ["id","user_id","currency"]
+    },{
+      foreignKeyName: "transactions_account_id_user_id_currency_fkey"
+      columns: ["account_id","user_id","currency"]
+isOneToOne: false
+      referencedRelation: "v_account_balances"
+      referencedColumns: ["account_id","user_id","currency"]
+    },{
+      foreignKeyName: "transactions_category_id_user_id_fkey"
+      columns: ["category_id","user_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "transactions_transfer_id_user_id_fkey"
+      columns: ["transfer_id","user_id"]
+isOneToOne: false
+      referencedRelation: "transfers"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"transfers": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": Database["app"]['Enums']["transfer_kind"],"rate": number | null,"rate_source": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": Database["app"]['Enums']["transfer_kind"],"rate"?: number | null,"rate_source"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: Database["app"]['Enums']["transfer_kind"],"rate"?: number | null,"rate_source"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -70,20 +176,49 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "v_account_balances": {
+                  Row: {
+                    "account_id": string,"actual_balance_minor": string | null,"archived_at": string | null,"currency": string,"kind": Database["app"]['Enums']["account_kind"],"name": string,"opening_balance_minor": number,"opening_date": string,"planned_net_minor": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "financial_accounts_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    }
+                  ]
+                }
           }
           Functions: {
-            "is_valid_timezone":
+            "check_transfer_legs":
+{ Args: { "p_transfer_id": string }; Returns: undefined
+                           },
+"create_transfer":
+{ Args: { "p_from_account": string,"p_in_amount_minor": number,"p_note"?: string,"p_occurred_on": string,"p_out_amount_minor": number,"p_rate"?: number,"p_rate_source"?: string,"p_status": Database["app"]['Enums']["value_state"],"p_to_account": string }; Returns: string
+                           },
+"is_valid_timezone":
 { Args: { "tz": string }; Returns: boolean
                            },
 "rls_gaps":
 { Args: Record<PropertyKey, never>; Returns: {
               "problem": string,"table_name": string
             }[]
+                           },
+"seed_user_categories":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
+"set_transfer_archived":
+{ Args: { "p_archived": boolean,"p_transfer_id": string }; Returns: undefined
+                           },
+"update_transfer":
+{ Args: { "p_in_amount_minor": number,"p_note"?: string,"p_occurred_on": string,"p_out_amount_minor": number,"p_rate"?: number,"p_rate_source"?: string,"p_status": Database["app"]['Enums']["value_state"],"p_transfer_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "digit_style": "western"|"arabic_indic","locale": "ar"|"en","theme_preference": "system"|"light"|"dark","value_state": "actual"|"planned"|"forecast"|"scenario"|"estimate"
+            "account_kind": "cash"|"bank"|"wallet"|"savings"|"credit_card"|"other","category_kind": "income"|"expense","digit_style": "western"|"arabic_indic","locale": "ar"|"en","theme_preference": "system"|"light"|"dark","transaction_kind": "income"|"expense"|"refund"|"transfer_out"|"transfer_in","transfer_kind": "same_currency"|"exchange","value_state": "actual"|"planned"|"forecast"|"scenario"|"estimate"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -199,7 +334,7 @@ export type CompositeTypes<
 export const Constants = {
   "app": {
           Enums: {
-            "digit_style": ["western", "arabic_indic"],"locale": ["ar", "en"],"theme_preference": ["system", "light", "dark"],"value_state": ["actual", "planned", "forecast", "scenario", "estimate"]
+            "account_kind": ["cash", "bank", "wallet", "savings", "credit_card", "other"],"category_kind": ["income", "expense"],"digit_style": ["western", "arabic_indic"],"locale": ["ar", "en"],"theme_preference": ["system", "light", "dark"],"transaction_kind": ["income", "expense", "refund", "transfer_out", "transfer_in"],"transfer_kind": ["same_currency", "exchange"],"value_state": ["actual", "planned", "forecast", "scenario", "estimate"]
           }
         }
 } as const

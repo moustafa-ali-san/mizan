@@ -5,6 +5,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 const ITEMS = [
   { href: "/app", key: "overview", exact: true },
+  { href: "/app/accounts", key: "accounts" },
+  { href: "/app/transactions", key: "transactions", match: "/app/trans" },
   { href: "/app/settings/profile", key: "settings", match: "/app/settings" },
 ] as const;
 
@@ -39,6 +41,7 @@ export function SettingsNav() {
   const items = [
     { href: "/app/settings/profile", key: "profile" },
     { href: "/app/settings/preferences", key: "preferences" },
+    { href: "/app/settings/categories", key: "categories" },
     { href: "/app/settings/security", key: "security" },
   ] as const;
   return (
