@@ -40,6 +40,7 @@ export async function TxList({
                 <span className="truncate text-[15px] font-medium text-ink">{label}</span>
                 <span className="truncate text-[13px] text-muted">
                   {t(`kinds.${r.kind}`)} · {accountNames.get(r.accountId) ?? ""}
+                  {r.payee ? ` · ${r.payee}` : ""}
                   {r.note ? ` · ${r.note}` : ""}
                 </span>
               </span>

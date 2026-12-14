@@ -30,6 +30,7 @@ export type TransactionValues = {
   categoryId: string;
   amount: string;
   occurredOn: string;
+  payee: string;
   note: string;
 };
 export type TransferValues = {
@@ -236,6 +237,17 @@ export function TransactionForm({
       </Field>
       <DateInput id="occurredOn" label={t("date")} error={err("occurredOn")} defaultValue={v?.occurredOn ?? tx?.occurredOn ?? today} />
       <StatusField error={err("status")} value={v?.status ?? tx?.status ?? defaults?.status ?? "actual"} />
+      <Field id="payee" label={t("payee")} hint={t("payeeHint")} error={err("payee")}>
+        <TextInput
+          id="payee"
+          name="payee"
+          maxLength={120}
+          autoComplete="off"
+          defaultValue={state.status === "success" ? "" : (v?.payee ?? tx?.payee)}
+          invalid={!!err("payee")}
+          aria-describedby={describedBy("payee", t("payeeHint"), err("payee"))}
+        />
+      </Field>
       <NoteInput error={err("note")} defaultValue={state.status === "success" ? "" : (v?.note ?? tx?.note)} />
       <div className="flex flex-wrap gap-3">
         <SubmitButton label={tx ? c("save") : t("add")} />
@@ -252,7 +264,7 @@ export function TransactionForm({
 // ---------------------------------------------------------------------------
 // Transfers
 // ---------------------------------------------------------------------------
-export function TransferForm({ transfer, accounts, today }: { transfer?: TransferValues; accounts: AccountOption[]; today: string }) {
+export function TransferForm({ transfer, accounts, today, defaultTo }: { transfer?: TransferValues; accounts: AccountOption[]; today: string; defaultTo?: string }) {
   const t = useTranslations("ledger.transfers");
   const tx = useTranslations("ledger.tx");
   const c = useTranslations("common");
@@ -260,8 +272,8 @@ export function TransferForm({ transfer, accounts, today }: { transfer?: Transfe
   const [state, action] = useActionState(transfer ? updateTransferAction : createTransferAction, idleState);
   const err = useFieldError(state);
   const v = state.values;
-  const [from, setFrom] = useState(v?.fromAccountId ?? transfer?.fromAccountId ?? accounts[0]?.id ?? "");
-  const [to, setTo] = useState(v?.toAccountId ?? transfer?.toAccountId ?? accounts.find((a) => a.id !== from)?.id ?? "");
+  const [from, setFrom] = useState(v?.fromAccountId ?? transfer?.fromAccountId ?? accounts.find((a) => a.id !== defaultTo)?.id ?? "");
+  const [to, setTo] = useState(v?.toAccountId ?? transfer?.toAccountId ?? defaultTo ?? accounts.find((a) => a.id !== from)?.id ?? "");
   const fromCur = accounts.find((a) => a.id === from)?.currency ?? "EGP";
   const toCur = accounts.find((a) => a.id === to)?.currency ?? fromCur;
   const exchange = fromCur !== toCur;

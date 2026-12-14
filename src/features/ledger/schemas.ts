@@ -17,6 +17,13 @@ const note = z
   .max(500, { error: "ledger.errors.note" })
   .transform((v) => (v.length === 0 ? null : v));
 
+/** Who was paid or who paid: free text, used by the expense audit to group charges. */
+export const payee = z
+  .string()
+  .trim()
+  .max(120, { error: "ledger.errors.payee" })
+  .transform((v) => (v.length === 0 ? null : v));
+
 /** Parses a typed amount into exact minor units for `currency`; positive only unless `allowNegative`. */
 export function amountField(currency: string, opts: { allowNegative?: boolean; errorKey?: string } = {}) {
   const errorKey = opts.errorKey ?? "ledger.errors.amount";
@@ -53,6 +60,7 @@ export const transactionSchema = (currency: string) =>
     categoryId: uuid,
     amount: amountField(currency),
     occurredOn: isoDate,
+    payee: payee.optional().transform((v) => v ?? null),
     note,
   });
 

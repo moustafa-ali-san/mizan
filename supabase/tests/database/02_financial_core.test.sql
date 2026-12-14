@@ -9,7 +9,7 @@ values
   ('bbbbbbbb-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fb@test.local', '{"locale":"en"}', now(), now());
 
 -- Signup seeds the starter categories in the user's language.
-select is((select count(*)::int from app.categories where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 19, 'A got 19 starter categories');
+select is((select count(*)::int from app.categories where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 22, 'A got 22 starter categories');
 select is((select name from app.categories where user_id = 'bbbbbbbb-0000-0000-0000-000000000002' and system_code = 'salary'), 'Salary', 'B''s categories are in English');
 select is((select name from app.categories where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' and system_code = 'salary'), 'راتب', 'A''s categories are in Arabic');
 select is((select count(*)::int from app.activity_log where entity = 'category'), 0, 'seeding does not flood the activity log');
@@ -34,12 +34,12 @@ select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-0000000
 -- Check transfer integrity per statement inside this test transaction.
 set constraints app.transactions_transfer_integrity immediate;
 
-select is((select count(*)::int from app.categories), 19, 'A sees only A''s categories');
+select is((select count(*)::int from app.categories), 22, 'A sees only A''s categories');
 select is((select count(*)::int from app.financial_accounts), 0, 'A sees none of B''s accounts');
 select is((select count(*)::int from app.transactions), 0, 'A sees none of B''s transactions');
 select is((select count(*)::int from app.transfers), 0, 'A sees none of B''s transfers');
 select is((select count(*)::int from app.v_account_balances), 0, 'A sees none of B''s balances through the view');
-select is((select count(*)::int from app.system_categories), 19, 'starter list is readable');
+select is((select count(*)::int from app.system_categories), 22, 'starter list is readable');
 
 select lives_ok($$ insert into app.financial_accounts (name, kind, currency, opening_balance_minor, opening_date) values ('Main bank', 'bank', 'EGP', 1000000, '2026-01-01') $$, 'A can open an EGP account');
 select lives_ok($$ insert into app.financial_accounts (name, kind, currency, opening_balance_minor, opening_date) values ('Wallet', 'cash', 'EGP', 20000, '2026-01-01') $$, 'A can open a second account');

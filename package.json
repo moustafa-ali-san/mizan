@@ -12,11 +12,12 @@
     "test:integration": "vitest run --project integration",
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
+    "check:debt-reference": "python3 -I scripts/debt-reference/reference.py src/engine/debt/fixtures/cases.json | diff - src/engine/debt/fixtures/expected.json",
     "check:bundle": "node scripts/check-client-bundle.mjs",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --schema app > src/lib/supabase/database.types.ts",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:db && pnpm test:integration && pnpm build && pnpm check:bundle && pnpm test:e2e"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:debt-reference && pnpm test:db && pnpm test:integration && pnpm build && pnpm check:bundle && pnpm test:e2e"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.12",

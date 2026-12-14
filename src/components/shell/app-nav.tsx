@@ -7,6 +7,8 @@ const ITEMS = [
   { href: "/app", key: "overview", exact: true },
   { href: "/app/accounts", key: "accounts" },
   { href: "/app/transactions", key: "transactions", match: "/app/trans" },
+  { href: "/app/debts", key: "debts" },
+  { href: "/app/audit", key: "audit" },
   { href: "/app/settings/profile", key: "settings", match: "/app/settings" },
 ] as const;
 

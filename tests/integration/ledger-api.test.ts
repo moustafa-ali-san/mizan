@@ -59,11 +59,11 @@ afterAll(async () => {
 });
 
 describe("financial core through the public API", () => {
-  it("seeds 19 starter categories in the user's language", async () => {
+  it("seeds 22 starter categories in the user's language", async () => {
     const { data: ca } = await a().client.from("categories").select("name");
     const { data: cb } = await b().client.from("categories").select("name");
-    expect(ca).toHaveLength(19);
-    expect(cb).toHaveLength(19);
+    expect(ca).toHaveLength(22);
+    expect(cb).toHaveLength(22);
     expect(ca!.some((r) => r.name === "Food and groceries")).toBe(true);
     expect(cb!.some((r) => /[؀-ۿ]/.test(r.name))).toBe(true);
   });

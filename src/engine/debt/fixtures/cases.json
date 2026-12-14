@@ -1,0 +1,883 @@
+[
+ {
+  "name": "textbook_10000_12apr_12m",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "88849",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Loan",
+     "currency": "EGP",
+     "balanceMinor": "1000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "12",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "88849"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "zero_balance",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "10000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Paid",
+     "currency": "EGP",
+     "balanceMinor": "0",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "5000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "zero_rate",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "50000",
+   "strategy": "snowball",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Family",
+     "currency": "EGP",
+     "balanceMinor": "300000",
+     "asOf": "2026-12-14",
+     "rateType": "zero",
+     "ratePercent": "0",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "50000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "tiny_balance",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "100",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Tiny",
+     "currency": "EGP",
+     "balanceMinor": "1",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "25",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "100"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "large_balance",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "300000000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Mortgage",
+     "currency": "EGP",
+     "balanceMinor": "10000000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "250000000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "monthly_rate_boundary_10pct",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "200000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Hot",
+     "currency": "EGP",
+     "balanceMinor": "1000000",
+     "asOf": "2026-12-14",
+     "rateType": "monthly",
+     "ratePercent": "10",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "150000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ear_26_82",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "100000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "EAR",
+     "currency": "EGP",
+     "balanceMinor": "1000000",
+     "asOf": "2026-12-14",
+     "rateType": "ear",
+     "ratePercent": "26.82",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "100000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "due_31_leap_feb",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "60000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Card",
+     "currency": "EGP",
+     "balanceMinor": "500000",
+     "asOf": "2027-12-31",
+     "rateType": "apr_monthly",
+     "ratePercent": "18",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "60000"
+     },
+     "dueDay": 31,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "extra_early_payoff_partial_final",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "300000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Car",
+     "currency": "EGP",
+     "balanceMinor": "2000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "15",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "100000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "overpayment_unallocated",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "1000000",
+   "strategy": "snowball",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Small",
+     "currency": "EGP",
+     "balanceMinor": "250000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "20000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "budget_below_minimums",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "100000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "A",
+     "currency": "EGP",
+     "balanceMinor": "500000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "80000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "b",
+     "name": "B",
+     "currency": "EGP",
+     "balanceMinor": "500000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "50000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "negative_amortization",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "20000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Grow",
+     "currency": "EGP",
+     "balanceMinor": "1000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "36",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "20000",
+      "assumed": true
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "promo_zero_then_30",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "100000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Promo",
+     "currency": "EGP",
+     "balanceMinor": "1200000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "30",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "100000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0",
+     "promo": {
+      "ratePercent": "0",
+      "until": "2027-05-31"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "missing_minimum",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "50000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Unknown",
+     "currency": "EGP",
+     "balanceMinor": "100000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "unknown"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "b",
+     "name": "Known",
+     "currency": "EGP",
+     "balanceMinor": "100000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "20000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "currency_mismatch",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "50000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Dollar",
+     "currency": "USD",
+     "balanceMinor": "100000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "10",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "20000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "b",
+     "name": "Pound",
+     "currency": "EGP",
+     "balanceMinor": "100000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "20000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "unsupported_daily",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "50000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Daily card",
+     "currency": "EGP",
+     "balanceMinor": "100000",
+     "asOf": "2026-12-14",
+     "rateType": "daily",
+     "ratePercent": "24",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "20000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "b",
+     "name": "Pound",
+     "currency": "EGP",
+     "balanceMinor": "100000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "20",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "20000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "flat_loan",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "400000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Instalment",
+     "currency": "EGP",
+     "balanceMinor": "0",
+     "asOf": "2026-12-14",
+     "rateType": "flat",
+     "ratePercent": "12",
+     "minimum": {
+      "kind": "unknown"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "0",
+     "flat": {
+      "principalMinor": "6000000",
+      "termMonths": 24,
+      "remainingInstalments": 20
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "monthly_fees",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "60000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "a",
+     "name": "Fee card",
+     "currency": "EGP",
+     "balanceMinor": "400000",
+     "asOf": "2026-12-14",
+     "rateType": "monthly",
+     "ratePercent": "2.75",
+     "minimum": {
+      "kind": "percent",
+      "percent": "5",
+      "floorMinor": "10000"
+     },
+     "dueDay": 15,
+     "monthlyFeeMinor": "2500"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mix_snowball",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "1000000",
+   "strategy": "snowball",
+   "debts": [
+    {
+     "id": "card",
+     "name": "Bank card",
+     "currency": "EGP",
+     "balanceMinor": "3500000",
+     "asOf": "2026-12-14",
+     "rateType": "monthly",
+     "ratePercent": "3.25",
+     "minimum": {
+      "kind": "percent",
+      "percent": "5",
+      "floorMinor": "15000"
+     },
+     "dueDay": 25,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "loan",
+     "name": "Personal loan",
+     "currency": "EGP",
+     "balanceMinor": "3000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "18",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "250000"
+     },
+     "dueDay": 1,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "store",
+     "name": "Store card",
+     "currency": "EGP",
+     "balanceMinor": "200000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "30",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 10,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "inst",
+     "name": "Phone instalment",
+     "currency": "EGP",
+     "balanceMinor": "0",
+     "asOf": "2026-12-14",
+     "rateType": "flat",
+     "ratePercent": "10",
+     "minimum": {
+      "kind": "unknown"
+     },
+     "dueDay": 5,
+     "monthlyFeeMinor": "0",
+     "flat": {
+      "principalMinor": "2400000",
+      "termMonths": 12,
+      "remainingInstalments": 9
+     }
+    },
+    {
+     "id": "friend",
+     "name": "Friend",
+     "currency": "EGP",
+     "balanceMinor": "150000",
+     "asOf": "2026-12-14",
+     "rateType": "zero",
+     "ratePercent": "0",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 20,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mix_avalanche",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "1000000",
+   "strategy": "avalanche",
+   "debts": [
+    {
+     "id": "card",
+     "name": "Bank card",
+     "currency": "EGP",
+     "balanceMinor": "3500000",
+     "asOf": "2026-12-14",
+     "rateType": "monthly",
+     "ratePercent": "3.25",
+     "minimum": {
+      "kind": "percent",
+      "percent": "5",
+      "floorMinor": "15000"
+     },
+     "dueDay": 25,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "loan",
+     "name": "Personal loan",
+     "currency": "EGP",
+     "balanceMinor": "3000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "18",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "250000"
+     },
+     "dueDay": 1,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "store",
+     "name": "Store card",
+     "currency": "EGP",
+     "balanceMinor": "200000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "30",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 10,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "inst",
+     "name": "Phone instalment",
+     "currency": "EGP",
+     "balanceMinor": "0",
+     "asOf": "2026-12-14",
+     "rateType": "flat",
+     "ratePercent": "10",
+     "minimum": {
+      "kind": "unknown"
+     },
+     "dueDay": 5,
+     "monthlyFeeMinor": "0",
+     "flat": {
+      "principalMinor": "2400000",
+      "termMonths": 12,
+      "remainingInstalments": 9
+     }
+    },
+    {
+     "id": "friend",
+     "name": "Friend",
+     "currency": "EGP",
+     "balanceMinor": "150000",
+     "asOf": "2026-12-14",
+     "rateType": "zero",
+     "ratePercent": "0",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 20,
+     "monthlyFeeMinor": "0"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mix_hybrid",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "1000000",
+   "strategy": "hybrid",
+   "debts": [
+    {
+     "id": "card",
+     "name": "Bank card",
+     "currency": "EGP",
+     "balanceMinor": "3500000",
+     "asOf": "2026-12-14",
+     "rateType": "monthly",
+     "ratePercent": "3.25",
+     "minimum": {
+      "kind": "percent",
+      "percent": "5",
+      "floorMinor": "15000"
+     },
+     "dueDay": 25,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "loan",
+     "name": "Personal loan",
+     "currency": "EGP",
+     "balanceMinor": "3000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "18",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "250000"
+     },
+     "dueDay": 1,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "store",
+     "name": "Store card",
+     "currency": "EGP",
+     "balanceMinor": "200000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "30",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 10,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "inst",
+     "name": "Phone instalment",
+     "currency": "EGP",
+     "balanceMinor": "0",
+     "asOf": "2026-12-14",
+     "rateType": "flat",
+     "ratePercent": "10",
+     "minimum": {
+      "kind": "unknown"
+     },
+     "dueDay": 5,
+     "monthlyFeeMinor": "0",
+     "flat": {
+      "principalMinor": "2400000",
+      "termMonths": 12,
+      "remainingInstalments": 9
+     }
+    },
+    {
+     "id": "friend",
+     "name": "Friend",
+     "currency": "EGP",
+     "balanceMinor": "150000",
+     "asOf": "2026-12-14",
+     "rateType": "zero",
+     "ratePercent": "0",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 20,
+     "monthlyFeeMinor": "0"
+    }
+   ],
+   "hybridThresholdMinor": "250000"
+  }
+ },
+ {
+  "name": "hybrid_threshold_zero_is_avalanche",
+  "plan": {
+   "currency": "EGP",
+   "monthlyBudgetMinor": "1000000",
+   "strategy": "hybrid",
+   "debts": [
+    {
+     "id": "card",
+     "name": "Bank card",
+     "currency": "EGP",
+     "balanceMinor": "3500000",
+     "asOf": "2026-12-14",
+     "rateType": "monthly",
+     "ratePercent": "3.25",
+     "minimum": {
+      "kind": "percent",
+      "percent": "5",
+      "floorMinor": "15000"
+     },
+     "dueDay": 25,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "loan",
+     "name": "Personal loan",
+     "currency": "EGP",
+     "balanceMinor": "3000000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "18",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "250000"
+     },
+     "dueDay": 1,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "store",
+     "name": "Store card",
+     "currency": "EGP",
+     "balanceMinor": "200000",
+     "asOf": "2026-12-14",
+     "rateType": "apr_monthly",
+     "ratePercent": "30",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 10,
+     "monthlyFeeMinor": "0"
+    },
+    {
+     "id": "inst",
+     "name": "Phone instalment",
+     "currency": "EGP",
+     "balanceMinor": "0",
+     "asOf": "2026-12-14",
+     "rateType": "flat",
+     "ratePercent": "10",
+     "minimum": {
+      "kind": "unknown"
+     },
+     "dueDay": 5,
+     "monthlyFeeMinor": "0",
+     "flat": {
+      "principalMinor": "2400000",
+      "termMonths": 12,
+      "remainingInstalments": 9
+     }
+    },
+    {
+     "id": "friend",
+     "name": "Friend",
+     "currency": "EGP",
+     "balanceMinor": "150000",
+     "asOf": "2026-12-14",
+     "rateType": "zero",
+     "ratePercent": "0",
+     "minimum": {
+      "kind": "fixed",
+      "amountMinor": "10000"
+     },
+     "dueDay": 20,
+     "monthlyFeeMinor": "0"
+    }
+   ],
+   "hybridThresholdMinor": "0"
+  }
+ }
+]
