@@ -372,6 +372,9 @@ isOneToOne: false
 "is_valid_timezone":
 { Args: { "tz": string }; Returns: boolean
                            },
+"record_debt_payment":
+{ Args: { "p_account": string,"p_amount_minor": number,"p_debt": string,"p_new_balance_minor": number,"p_note"?: string,"p_occurred_on": string }; Returns: string
+                           },
 "rls_gaps":
 { Args: Record<PropertyKey, never>; Returns: {
               "problem": string,"table_name": string

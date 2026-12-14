@@ -334,3 +334,47 @@ revoke all on function app.check_debt() from public, anon, authenticated;
 revoke all on function app.check_transaction_debt() from public, anon, authenticated;
 revoke all on function app.undo_import(uuid) from public, anon;
 grant execute on function app.undo_import(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Record a debt payment and move the debt's balance snapshot in one transaction.
+-- A card debt linked to a card account is paid with a transfer instead (purchases on the card are
+-- already expenses; counting the repayment as spending too would count the money twice).
+-- ---------------------------------------------------------------------------
+create or replace function app.record_debt_payment(
+  p_debt uuid, p_account uuid, p_amount_minor bigint, p_occurred_on date, p_new_balance_minor bigint, p_note text default null)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  d app.debts%rowtype;
+  cat uuid;
+  tx uuid;
+begin
+  select * into d from app.debts where id = p_debt;
+  if not found then
+    raise exception 'debt not found' using errcode = 'P0002';
+  end if;
+  if d.linked_account_id is not null then
+    raise exception 'a linked card is paid with a transfer' using errcode = '23514';
+  end if;
+  select c.id into cat from app.categories c where c.user_id = d.user_id and c.system_code = 'debt_payments';
+  if cat is null then
+    raise exception 'debt payments category missing' using errcode = 'P0002';
+  end if;
+  insert into app.transactions (account_id, currency, kind, amount_minor, occurred_on, status, category_id, debt_id, payee, note)
+  values (p_account, d.currency, 'expense', p_amount_minor, p_occurred_on, 'actual', cat, d.id, d.name, p_note)
+  returning id into tx;
+  if p_occurred_on >= d.as_of then
+    if d.rate_type = 'flat' then
+      update app.debts set flat_remaining = greatest(d.flat_remaining - 1, 0), as_of = p_occurred_on where id = d.id;
+    else
+      update app.debts set balance_minor = p_new_balance_minor, as_of = p_occurred_on where id = d.id;
+    end if;
+  end if;
+  return tx;
+end;
+$$;
+revoke all on function app.record_debt_payment(uuid, uuid, bigint, date, bigint, text) from public, anon;
+grant execute on function app.record_debt_payment(uuid, uuid, bigint, date, bigint, text) to authenticated;

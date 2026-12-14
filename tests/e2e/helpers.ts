@@ -34,7 +34,7 @@ export async function signUpAndConfirm(page: Page, opts: { locale: "en" | "ar"; 
   await page.locator("#password").fill(PASSWORD);
   await page.locator("#confirmPassword").fill(PASSWORD);
   await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.locator(`[role="status"]:not([data-indicator-status])`)).toBeVisible();
   const link = await confirmationLink(opts.email);
   await page.goto(link);
   await expect(page).toHaveURL(new RegExp(`/${opts.locale}/app\\?notice=confirmed`));

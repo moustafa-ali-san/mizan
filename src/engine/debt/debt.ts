@@ -202,6 +202,14 @@ export function flatTerms(principalMinor: bigint, flatPercent: string, termMonth
 }
 
 /** Monthly rate r with P = A × (1 − (1 + r)^−n) / r, by bisection (deterministic, 200 steps). */
+/** Principal still owed on a flat-rate plan with `remaining` instalments left (the same figure simulate starts from). */
+export function flatOutstandingMinor(principalMinor: bigint, flatPercent: string, termMonths: number, remaining: number): bigint {
+  if (remaining <= 0) return 0n;
+  const terms = flatTerms(principalMinor, flatPercent, termMonths);
+  const principalEach = terms.instalmentMinor - terms.interestPerInstalmentMinor;
+  return principalMinor - principalEach * BigInt(termMonths - remaining);
+}
+
 function irr(P: Dec, A: Dec, n: number): Dec {
   if (A.mul(n).lte(P)) return new D(0);
   let lo = new D(0);
@@ -283,8 +291,7 @@ function prepare(plan: PlanInput, warnings: Warning[], excluded: string[]): Stat
       const f = d.flat!;
       const terms = flatTerms(f.principalMinor, d.ratePercent, f.termMonths);
       const paidCount = f.termMonths - f.remainingInstalments;
-      const principalEach = terms.instalmentMinor - terms.interestPerInstalmentMinor;
-      const remainingPrincipal = f.remainingInstalments === 0 ? 0n : f.principalMinor - principalEach * BigInt(paidCount);
+      const remainingPrincipal = flatOutstandingMinor(f.principalMinor, d.ratePercent, f.termMonths, f.remainingInstalments);
       out.push({
         input: d,
         balance: remainingPrincipal,
@@ -356,6 +363,13 @@ export function targetOrder(states: readonly State[], strategy: Strategy, thresh
 // Simulation
 // ---------------------------------------------------------------------------
 export function simulate(plan: PlanInput): PlanResult {
+  return run(plan, null);
+}
+
+/** Options for the minimums-only run behind minimumsDue: no budget, no extra, stop after a date. */
+type MinimumsOnly = { readonly until: IsoDate };
+
+function run(plan: PlanInput, minimumsOnly: MinimumsOnly | null): PlanResult {
   exponentOf(plan.currency);
   const warnings: Warning[] = [];
   const excluded: string[] = [];
@@ -365,7 +379,7 @@ export function simulate(plan: PlanInput): PlanResult {
   const payoffOrder: string[] = [];
   let unallocated = 0n;
 
-  for (const s of states) if (s.flat && plan.monthlyBudgetMinor > 0n) warnings.push({ code: "flat_no_extra", debtId: s.input.id });
+  for (const s of states) if (s.flat && plan.monthlyBudgetMinor > 0n && !minimumsOnly) warnings.push({ code: "flat_no_extra", debtId: s.input.id });
   for (const s of states) {
     if (s.input.promo && s.balance > 0n) warnings.push({ code: "promo_ends", debtId: s.input.id, date: s.input.promo.until });
   }
@@ -408,6 +422,7 @@ export function simulate(plan: PlanInput): PlanResult {
   for (let month = 1; month <= MAX_MONTHS; month++) {
     const active = states.filter((s) => s.balance > 0n || (s.flat && s.flat.remaining > 0));
     if (active.length === 0) return result(true, month - 1);
+    if (minimumsOnly && active.every((s) => dueDate(s.input.asOf, s.input.dueDay, month) > minimumsOnly.until)) return result(true, month - 1);
 
     // 1. Interest, fees and the minimum for each debt.
     const work = active.map((s) => {
@@ -440,14 +455,14 @@ export function simulate(plan: PlanInput): PlanResult {
 
     // 2. Minimums must fit the budget.
     const minimums = work.reduce((a, w) => a + w.minimum, 0n);
-    if (minimums > plan.monthlyBudgetMinor) {
+    if (!minimumsOnly && minimums > plan.monthlyBudgetMinor) {
       warnings.push({ code: "budget_below_minimums", shortfallMinor: minimums - plan.monthlyBudgetMinor, minimumsMinor: minimums });
       rows.length = 0;
       return result(false, 0);
     }
 
     // 3. Extra goes to the strategy's targets in order; any left after one is paid off rolls to the next.
-    let extra = plan.monthlyBudgetMinor - minimums;
+    let extra = minimumsOnly ? 0n : plan.monthlyBudgetMinor - minimums;
     const order = targetOrder(
       work.map((w) => w.s),
       plan.strategy,
@@ -504,6 +519,25 @@ export function simulate(plan: PlanInput): PlanResult {
   }
   warnings.push({ code: "not_paid_off", months: MAX_MONTHS });
   return result(true, MAX_MONTHS);
+}
+
+export type MinimumsDue = {
+  /** Minimum payments (with fees, and flat instalments) whose due date falls in [from, to]. */
+  totalMinor: bigint;
+  items: { debtId: string; date: IsoDate; minimumMinor: bigint }[];
+  /** Debts left out because their terms are unsupported or incomplete (see warnings). */
+  excluded: readonly string[];
+  warnings: Warning[];
+};
+
+/**
+ * The minimum payments falling due between two dates if only minimums are paid from each debt's
+ * as-of date: the same interest, fee and minimum rules as simulate, with no budget and no extra.
+ */
+export function minimumsDue(currency: string, debts: readonly DebtInput[], from: IsoDate, to: IsoDate): MinimumsDue {
+  const r = run({ currency, monthlyBudgetMinor: 0n, strategy: "avalanche", debts: [...debts] }, { until: to });
+  const items = r.rows.filter((row) => row.date >= from && row.date <= to).map((row) => ({ debtId: row.debtId, date: row.date, minimumMinor: row.minimumMinor }));
+  return { totalMinor: items.reduce((a, i) => a + i.minimumMinor, 0n), items, excluded: r.excluded, warnings: r.warnings.filter((w) => w.code === "insufficient_information" || w.code === "unsupported_terms" || w.code === "currency_mismatch") };
 }
 
 /** Runs the three strategies on the same inputs. */

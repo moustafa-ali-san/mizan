@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import cases from "./fixtures/cases.json";
 import expected from "./fixtures/expected.json";
-import { DEBT_FORMULA_VERSION, compareStrategies, dueDate, flatTerms, monthlyRate, simulate, type DebtInput, type PlanInput, type PlanResult } from "./debt";
+import { DEBT_FORMULA_VERSION, compareStrategies, dueDate, flatOutstandingMinor, flatTerms, minimumsDue, monthlyRate, simulate, type DebtInput, type PlanInput, type PlanResult } from "./debt";
 
 type Json = Record<string, unknown>;
 
@@ -183,5 +183,58 @@ describe("debt engine: invariants on random debts", () => {
       }),
       { numRuns: 150 },
     );
+  });
+});
+
+describe("minimumsDue", () => {
+  const card: DebtInput = {
+    id: "c",
+    name: "Card",
+    currency: "EGP",
+    balanceMinor: 1000000n,
+    asOf: "2027-01-10",
+    rateType: "apr_monthly",
+    ratePercent: "24",
+    minimum: { kind: "percent", percent: "5", floorMinor: 20000n },
+    dueDay: 25,
+    monthlyFeeMinor: 0n,
+  };
+  const loan: DebtInput = { ...card, id: "l", name: "Loan", rateType: "zero", ratePercent: "0", minimum: { kind: "fixed", amountMinor: 50000n }, dueDay: 5 };
+
+  it("sums the minimums whose due date falls in the period", () => {
+    const r = minimumsDue("EGP", [card, loan], "2027-01-11", "2027-02-10");
+    // card: 1,000,000 + 2% interest 20,000 = 1,020,000; 5% = 51,000 on 2027-01-25. loan: 50,000 on 2027-02-05.
+    expect(r.items).toEqual([
+      { debtId: "c", date: "2027-01-25", minimumMinor: 51000n },
+      { debtId: "l", date: "2027-02-05", minimumMinor: 50000n },
+    ]);
+    expect(r.totalMinor).toBe(101000n);
+    expect(r.excluded).toEqual([]);
+  });
+
+  it("follows the minimums-only balance into later months", () => {
+    const r = minimumsDue("EGP", [card], "2027-02-01", "2027-02-28");
+    // after Jan: 1,020,000 - 51,000 = 969,000; Feb: interest 19,380 → 988,380 × 5% = 49,419
+    expect(r.items).toEqual([{ debtId: "c", date: "2027-02-25", minimumMinor: 49419n }]);
+  });
+
+  it("lists debts it cannot compute instead of guessing", () => {
+    const r = minimumsDue("EGP", [{ ...card, minimum: { kind: "unknown" } }, { ...loan, rateType: "daily" }], "2027-01-01", "2027-12-31");
+    expect(r.totalMinor).toBe(0n);
+    expect([...r.excluded].sort()).toEqual(["c", "l"]);
+    expect(r.warnings.map((w) => w.code).sort()).toEqual(["insufficient_information", "unsupported_terms"]);
+  });
+
+  it("returns nothing for a period with no due dates", () => {
+    expect(minimumsDue("EGP", [card], "2027-01-26", "2027-02-24").totalMinor).toBe(0n);
+  });
+});
+
+describe("flatOutstandingMinor", () => {
+  it("is the principal not yet repaid by instalments", () => {
+    // 60,000 at 12% flat over 24: instalment 3,100 = 2,500 principal + 600 interest.
+    expect(flatOutstandingMinor(6000000n, "12", 24, 24)).toBe(6000000n);
+    expect(flatOutstandingMinor(6000000n, "12", 24, 20)).toBe(6000000n - 4n * 250000n);
+    expect(flatOutstandingMinor(6000000n, "12", 24, 0)).toBe(0n);
   });
 });

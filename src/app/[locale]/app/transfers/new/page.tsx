@@ -11,8 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("ledger.transfers"))("newTitle") };
 }
 
-export default async function NewTransferPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function NewTransferPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ to?: string }> }) {
   const { locale } = await params;
+  const { to } = await searchParams;
   const ctx = await ledgerPage(locale);
   const [t, a, accounts] = await Promise.all([getTranslations("ledger.transfers"), getTranslations("ledger.accounts"), getAccounts()]);
   const active = accounts.filter((x) => !x.archived);
@@ -31,7 +32,7 @@ export default async function NewTransferPage({ params }: { params: Promise<{ lo
         />
       ) : (
         <Card>
-          <TransferForm accounts={active.map((x) => ({ id: x.id, name: x.name, currency: x.currency }))} today={ctx.today} />
+          <TransferForm accounts={active.map((x) => ({ id: x.id, name: x.name, currency: x.currency }))} today={ctx.today} defaultTo={active.some((x) => x.id === to) ? to : undefined} />
         </Card>
       )}
     </>

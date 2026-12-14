@@ -13,6 +13,8 @@ import { PERIOD_PRESETS, resolvePeriod } from "@/features/ledger/period";
 import { MoneyText } from "@/features/ledger/components/money";
 import { TxList, formatIsoDate } from "@/features/ledger/components/tx-list";
 import { summarizeCashFlow, type CategoryLine } from "@/engine/cashflow";
+import { minimumsDue } from "@/engine/debt";
+import { getDebts, toDebtInput } from "@/features/debts/queries";
 import type { MoneyDisplay } from "@/lib/format-money";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const KNOWN_ACTION = /^(account\.created|profile\.updated|preferences\.updated|(financial_account|category|transaction)\.(created|updated|archived|restored))$/;
+const KNOWN_ACTION = /^(account\.created|profile\.updated|preferences\.updated|(financial_account|category|transaction|debt|debt_plan|reduction_plan)\.(created|updated|archived|restored)|import\.(created|updated))$/;
 const control = "min-h-11 rounded-control border border-line-strong bg-surface px-3 text-[15px]";
 
 function Tile({ label, href, children, foot }: { label: string; href: string; children: ReactNode; foot?: ReactNode }) {
@@ -89,7 +91,7 @@ export default async function OverviewPage({
   const sp = await searchParams;
   const { preset, period } = resolvePeriod(sp, ctx.today, ctx.prefs.monthStartDay);
 
-  const [t, a, tx, acc, profile, activity, format, accounts, categories, entries, unconfirmed, upcoming] = await Promise.all([
+  const [t, a, tx, acc, profile, activity, format, accounts, categories, entries, unconfirmed, upcoming, debts] = await Promise.all([
     getTranslations("overview"),
     getTranslations("auth"),
     getTranslations("ledger.tx"),
@@ -102,6 +104,7 @@ export default async function OverviewPage({
     getLedgerEntries(period),
     getUnconfirmedPlanned(ctx.today),
     ctx.today <= period.to ? getTransactions({ from: ctx.today > period.from ? ctx.today : period.from, to: period.to, status: "planned" }, 20) : Promise.resolve({ rows: [], hasNext: false }),
+    getDebts(ctx.today),
   ]);
 
   const summary = summarizeCashFlow(entries, period);
@@ -114,6 +117,10 @@ export default async function OverviewPage({
   const range = { from: period.from, to: period.to };
   const drill = (extra: Record<string, string>) => `/app/transactions${filterQuery({ ...range, status: "actual", ...extra })}`;
   const zero = 0n;
+  const activeDebts = debts.filter((d) => !d.archived && d.currency === ctx.currency);
+  const debtTotal = activeDebts.reduce((sum, d) => sum + d.effectiveBalanceMinor, 0n);
+  const debtAsOf = activeDebts.map((d) => d.effectiveAsOf).sort()[0];
+  const due = activeDebts.length ? minimumsDue(ctx.currency, activeDebts.map(toDebtInput), period.from, period.to) : null;
   const balanceTotals = new Map<string, bigint>();
   for (const x of activeAccounts) balanceTotals.set(x.currency, (balanceTotals.get(x.currency) ?? 0n) + x.balanceMinor);
 
@@ -301,6 +308,33 @@ export default async function OverviewPage({
           </Card>
         </>
       )}
+
+      {activeDebts.length > 0 && due ? (
+        <Card title={t("debtTitle")} lead={t("debtLead")}>
+          <dl className="grid gap-4 sm:grid-cols-2" data-testid="debt-summary">
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm font-medium text-muted">{t("debtTotal")}</dt>
+              <dd className="text-[22px] font-bold">
+                <MoneyText minor={debtTotal} currency={ctx.currency} display={ctx.display} />
+              </dd>
+              <dd className="text-[13px] text-muted">{t("debtAsOf", { date: debtAsOf ? formatIsoDate(format, debtAsOf) : "—" })}</dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm font-medium text-muted">{t("debtMinimums")}</dt>
+              <dd className="text-[22px] font-bold">
+                <MoneyText minor={due.totalMinor} currency={ctx.currency} display={ctx.display} />
+              </dd>
+              <dd className="text-[13px] text-muted">{t("debtMinimumsNote", { count: due.items.length })}</dd>
+            </div>
+          </dl>
+          {due.excluded.length ? <Alert tone="warning">{t("debtExcluded", { count: due.excluded.length })}</Alert> : null}
+          <div>
+            <Link href="/app/debts" className={buttonClass("secondary")}>
+              {t("debtOpen")}
+            </Link>
+          </div>
+        </Card>
+      ) : null}
 
       <Card title={t("activityTitle")}>
         {activity.length === 0 ? (

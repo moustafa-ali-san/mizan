@@ -252,7 +252,7 @@ export function TransactionForm({
 // ---------------------------------------------------------------------------
 // Transfers
 // ---------------------------------------------------------------------------
-export function TransferForm({ transfer, accounts, today }: { transfer?: TransferValues; accounts: AccountOption[]; today: string }) {
+export function TransferForm({ transfer, accounts, today, defaultTo }: { transfer?: TransferValues; accounts: AccountOption[]; today: string; defaultTo?: string }) {
   const t = useTranslations("ledger.transfers");
   const tx = useTranslations("ledger.tx");
   const c = useTranslations("common");
@@ -260,8 +260,8 @@ export function TransferForm({ transfer, accounts, today }: { transfer?: Transfe
   const [state, action] = useActionState(transfer ? updateTransferAction : createTransferAction, idleState);
   const err = useFieldError(state);
   const v = state.values;
-  const [from, setFrom] = useState(v?.fromAccountId ?? transfer?.fromAccountId ?? accounts[0]?.id ?? "");
-  const [to, setTo] = useState(v?.toAccountId ?? transfer?.toAccountId ?? accounts.find((a) => a.id !== from)?.id ?? "");
+  const [from, setFrom] = useState(v?.fromAccountId ?? transfer?.fromAccountId ?? accounts.find((a) => a.id !== defaultTo)?.id ?? "");
+  const [to, setTo] = useState(v?.toAccountId ?? transfer?.toAccountId ?? defaultTo ?? accounts.find((a) => a.id !== from)?.id ?? "");
   const fromCur = accounts.find((a) => a.id === from)?.currency ?? "EGP";
   const toCur = accounts.find((a) => a.id === to)?.currency ?? fromCur;
   const exchange = fromCur !== toCur;
