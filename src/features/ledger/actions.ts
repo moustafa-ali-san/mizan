@@ -165,7 +165,7 @@ export async function setCategoryArchivedAction(form: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 // Income, expenses and refunds
 // ---------------------------------------------------------------------------
-const TX_FIELDS = ["kind", "status", "accountId", "categoryId", "amount", "occurredOn", "note"] as const;
+const TX_FIELDS = ["kind", "status", "accountId", "categoryId", "amount", "occurredOn", "payee", "note"] as const;
 
 async function accountCurrency(id: string | null): Promise<string | null> {
   if (!id) return null;
@@ -194,6 +194,7 @@ export async function createTransactionAction(_prev: FormState, form: FormData):
     occurred_on: parsed.data.occurredOn,
     status: parsed.data.status,
     category_id: parsed.data.categoryId,
+    payee: parsed.data.payee,
     note: parsed.data.note,
   });
   if (error) return dbError(error, "ledger.transaction_create_failed", raw);
@@ -225,6 +226,7 @@ export async function updateTransactionAction(_prev: FormState, form: FormData):
       occurred_on: parsed.data.occurredOn,
       status: parsed.data.status,
       category_id: parsed.data.categoryId,
+      payee: parsed.data.payee,
       note: parsed.data.note,
     })
     .eq("id", id)

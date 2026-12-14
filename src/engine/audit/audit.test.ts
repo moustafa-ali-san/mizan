@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectBankFees, detectCategoryRises, detectDuplicates, detectRecurring, mapRows, parseCell, parseCsv, parseDate, payeeKey, perMonth, savingEstimate, type AuditEntry, type ImportMapping } from "./index";
+import { AUDIT_MONTHS, auditMonths, findingBaseline, monthlyTotals, planDaysElapsed, runAudit, spentInScope, detectBankFees, detectCategoryRises, detectDuplicates, detectRecurring, mapRows, parseCell, parseCsv, parseDate, payeeKey, perMonth, savingEstimate, type AuditEntry, type ImportMapping } from "./index";
 
 const e = (id: string, date: string, amount: bigint, payee: string | null, over: Partial<AuditEntry> = {}): AuditEntry => ({ id, date, accountId: "acc", kind: "expense", amountMinor: amount, categoryId: "cat", payee, ...over });
 
@@ -137,5 +137,69 @@ describe("category rises and bank fees", () => {
     expect(savingEstimate(12000n, 15000n)).toEqual({ monthlyMinor: 0n, yearlyMinor: 0n });
     expect(perMonth(12000n, 30)).toBe(12175n);
     expect(perMonth(5000n, 7)).toBe(21741n);
+  });
+});
+
+describe("runAudit", () => {
+  const e = (id: string, date: string, amount: bigint, o: Partial<AuditEntry> = {}): AuditEntry => ({ id, date, accountId: "a", kind: "expense", amountMinor: amount, categoryId: "food", payee: null, ...o });
+
+  it("lists six complete financial months, newest first", () => {
+    const m = auditMonths("2027-03-10", 1);
+    expect(m).toHaveLength(AUDIT_MONTHS);
+    expect(m[0]).toEqual({ from: "2027-02-01", to: "2027-02-28" });
+    expect(m[5]).toEqual({ from: "2026-09-01", to: "2026-09-30" });
+    expect(auditMonths("2027-03-10", 25)[0]).toEqual({ from: "2027-01-25", to: "2027-02-24" });
+  });
+
+  it("nets refunds against spending per category and ignores income", () => {
+    const months = [{ from: "2027-02-01", to: "2027-02-28" }];
+    const t = monthlyTotals([e("1", "2027-02-03", 50000n), e("2", "2027-02-04", 10000n, { kind: "refund" }), e("3", "2027-02-05", 99999n, { kind: "income", categoryId: "salary" }), e("4", "2027-03-01", 70000n)], months);
+    expect([...t[0]!.byCategory]).toEqual([["food", 40000n]]);
+  });
+
+  it("combines detectors in a fixed order and uses only the audit window", () => {
+    const months = auditMonths("2027-03-10", 1);
+    const entries = [
+      // monthly subscription, 4 charges
+      ...["2026-11-05", "2026-12-05", "2027-01-05", "2027-02-05"].map((d, i) => e(`s${i}`, d, 25000n, { payee: "Netflix", categoryId: "subs" })),
+      // a duplicate pair
+      e("d1", "2027-02-10", 12000n, { payee: "Cafe" }),
+      e("d2", "2027-02-10", 12000n, { payee: "Cafe" }),
+      // fees
+      e("f1", "2027-01-15", 5000n, { categoryId: "fees" }),
+      // too old to count
+      e("old", "2026-01-01", 5000n, { categoryId: "fees" }),
+    ];
+    const { findings } = runAudit({ entries, months, feesCategoryId: "fees" });
+    expect(findings.map((f) => f.kind)).toEqual(["duplicate", "recurring", "bank_fees"]);
+    const fees = findings.find((f) => f.kind === "bank_fees")!;
+    expect(fees.kind === "bank_fees" && fees.transactionIds).toEqual(["f1"]);
+    expect(fees.kind === "bank_fees" && fees.window).toEqual({ from: "2026-12-01", to: "2027-02-28" });
+  });
+
+  it("measures plan progress from actuals in scope", () => {
+    const entries = [
+      e("1", "2027-03-02", 25000n, { payee: "NETFLIX ", categoryId: "subs" }),
+      e("2", "2027-03-03", 9000n, { payee: "Spotify", categoryId: "subs" }),
+      e("3", "2027-03-04", 1000n, { payee: "Netflix", categoryId: "subs", kind: "refund" }),
+      e("4", "2027-04-20", 25000n, { payee: "Netflix", categoryId: "subs" }),
+    ];
+    expect(spentInScope(entries, { categoryId: "subs", payeeKey: "netflix" }, "2027-03-01", "2027-03-30")).toBe(24000n);
+    expect(spentInScope(entries, { categoryId: "subs" }, "2027-03-01", "2027-03-30")).toBe(33000n);
+  });
+
+  it("counts plan days elapsed from 0 to 30", () => {
+    expect(planDaysElapsed("2027-03-01", "2027-02-28")).toBe(0);
+    expect(planDaysElapsed("2027-03-01", "2027-03-01")).toBe(1);
+    expect(planDaysElapsed("2027-03-01", "2027-03-30")).toBe(30);
+    expect(planDaysElapsed("2027-03-01", "2027-06-01")).toBe(30);
+  });
+});
+
+describe("findingBaseline", () => {
+  it("uses the monthly cost, the fee average or last month's category spend", () => {
+    expect(findingBaseline({ kind: "duplicate", key: "d", transactionIds: ["a", "b"], amountMinor: 100n })).toBeNull();
+    expect(findingBaseline({ kind: "category_rise", key: "r", categoryId: "c", month: { from: "2027-01-01", to: "2027-01-31" }, amountMinor: 90000n, baselineMinor: 60000n, increaseMinor: 30000n, ratio: "0.5000" })).toBe(90000n);
+    expect(findingBaseline({ kind: "bank_fees", key: "f", categoryId: "c", transactionIds: ["a"], totalMinor: 3000n, monthlyBaselineMinor: 1000n, window: { from: "2027-01-01", to: "2027-03-31" } })).toBe(1000n);
   });
 });

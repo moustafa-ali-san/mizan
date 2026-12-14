@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
-type Tone = "neutral" | "info" | "warning" | "positive";
+type Tone = "neutral" | "info" | "warning" | "positive" | "critical";
 const tones: Record<Tone, string> = {
   neutral: "border-line-strong bg-ground text-ink",
   info: "border-accent/40 bg-accent-soft text-ink",
   warning: "border-warning/40 bg-warning-soft text-ink",
   positive: "border-positive/40 bg-positive-soft text-ink",
+  critical: "border-critical/40 bg-critical-soft text-ink",
 };
 
 /** A short text label. Never relies on colour alone: the text says what it is. */

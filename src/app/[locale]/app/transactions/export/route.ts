@@ -38,7 +38,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const accountNames = new Map(accounts.map((a) => [a.id, a.name]));
   const categoryNames = new Map(categories.map((c) => [c.id, c.name]));
 
-  const header = [t("date"), t("type"), t("status"), t("account"), t("category"), t("amount"), t("currency"), t("note"), t("archived")];
+  const header = [t("date"), t("type"), t("status"), t("account"), t("category"), t("amount"), t("currency"), t("payee"), t("note"), t("archived")];
   const body = rows.map((r) => [
     r.occurredOn,
     tx(`kinds.${r.kind}`),
@@ -48,6 +48,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     // Exact decimal, signed by direction (money out is negative). Never a float.
     { number: toDecimalString(money(OUTFLOW.has(r.kind) ? -r.amountMinor : r.amountMinor, r.currency)) },
     r.currency,
+    r.payee ?? "",
     r.note ?? "",
     r.archived ? t("yes") : t("no"),
   ]);

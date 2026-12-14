@@ -167,7 +167,7 @@ export function mapRows(rows: readonly (readonly string[])[], mapping: ImportMap
         amount = credit! < 0n ? -credit! : credit!;
       }
     }
-    const text = (n: number | undefined) => (n === undefined ? "" : (cells[n] ?? "").trim().slice(0, 120));
+    const text = (n: number | undefined) => (n === undefined ? "" : (cells[n] ?? "").trim().slice(0, 120).trim());
     return { line: i + offset, date, direction, amountMinor: amount, payee: text(mapping.description), categoryText: text(mapping.category), errors };
   });
 }

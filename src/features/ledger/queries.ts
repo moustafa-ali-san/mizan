@@ -30,6 +30,7 @@ export type TransactionRow = {
   status: TransactionStatus;
   categoryId: string | null;
   transferId: string | null;
+  payee: string | null;
   note: string | null;
   archived: boolean;
 };
@@ -43,7 +44,7 @@ export type TransferDetail = {
   in: TransactionRow;
 };
 
-const TX_COLUMNS = "id, account_id, kind, amount_minor, currency, occurred_on, status, category_id, transfer_id, note, archived_at";
+const TX_COLUMNS = "id, account_id, kind, amount_minor, currency, occurred_on, status, category_id, transfer_id, payee, note, archived_at";
 
 type TxRecord = {
   id: string;
@@ -55,6 +56,7 @@ type TxRecord = {
   status: string;
   category_id: string | null;
   transfer_id: string | null;
+  payee: string | null;
   note: string | null;
   archived_at: string | null;
 };
@@ -70,6 +72,7 @@ function toRow(r: TxRecord): TransactionRow {
     status: r.status === "planned" ? "planned" : "actual",
     categoryId: r.category_id,
     transferId: r.transfer_id,
+    payee: r.payee,
     note: r.note,
     archived: r.archived_at !== null,
   };
@@ -152,8 +155,13 @@ export async function getAllTransactions(filter: ListFilter, cap = 20000): Promi
 
 /** Non-archived income, expenses, refunds and transfers in a period: input for the cash-flow engine. */
 export async function getLedgerEntries(period: Period): Promise<LedgerEntry[]> {
+  return (await getTransactionRows(period)).map(toLedgerEntry);
+}
+
+/** Every unarchived transaction dated in the period, paged past the API's 1,000-row limit. */
+export async function getTransactionRows(period: Period): Promise<TransactionRow[]> {
   const supabase = await createClient();
-  const out: LedgerEntry[] = [];
+  const out: TransactionRow[] = [];
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await supabase
       .from("transactions")
@@ -164,7 +172,7 @@ export async function getLedgerEntries(period: Period): Promise<LedgerEntry[]> {
       .order("id")
       .range(offset, offset + 999);
     if (error || !data) break;
-    out.push(...(data as TxRecord[]).map((r) => toLedgerEntry(toRow(r))));
+    out.push(...(data as TxRecord[]).map(toRow));
     if (data.length < 1000) break;
   }
   return out;

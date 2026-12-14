@@ -30,6 +30,7 @@ export type TransactionValues = {
   categoryId: string;
   amount: string;
   occurredOn: string;
+  payee: string;
   note: string;
 };
 export type TransferValues = {
@@ -236,6 +237,17 @@ export function TransactionForm({
       </Field>
       <DateInput id="occurredOn" label={t("date")} error={err("occurredOn")} defaultValue={v?.occurredOn ?? tx?.occurredOn ?? today} />
       <StatusField error={err("status")} value={v?.status ?? tx?.status ?? defaults?.status ?? "actual"} />
+      <Field id="payee" label={t("payee")} hint={t("payeeHint")} error={err("payee")}>
+        <TextInput
+          id="payee"
+          name="payee"
+          maxLength={120}
+          autoComplete="off"
+          defaultValue={state.status === "success" ? "" : (v?.payee ?? tx?.payee)}
+          invalid={!!err("payee")}
+          aria-describedby={describedBy("payee", t("payeeHint"), err("payee"))}
+        />
+      </Field>
       <NoteInput error={err("note")} defaultValue={state.status === "success" ? "" : (v?.note ?? tx?.note)} />
       <div className="flex flex-wrap gap-3">
         <SubmitButton label={tx ? c("save") : t("add")} />

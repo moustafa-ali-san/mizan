@@ -47,6 +47,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ lo
             categoryId: tx.categoryId ?? "",
             amount: minorToInput(tx.amountMinor, tx.currency),
             occurredOn: tx.occurredOn,
+            payee: tx.payee ?? "",
             note: tx.note ?? "",
           }}
           accounts={accountOptions}

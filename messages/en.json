@@ -318,7 +318,9 @@
         "details": "Details",
         "amount": "Amount"
       },
-      "addAnother": "Save and add another"
+      "addAnother": "Save and add another",
+      "payee": "Payee",
+      "payeeHint": "Optional. Who you paid or who paid you, for example \"Vodafone\". Used to spot repeated charges."
     },
     "transfers": {
       "newTitle": "Move money between your accounts",
@@ -362,7 +364,8 @@
       "note": "Note",
       "archived": "Archived",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "payee": "Payee"
     },
     "errors": {
       "amount": "Enter an amount greater than zero, for example 1,250.50.",
@@ -379,7 +382,8 @@
       "opening": "Enter the opening balance, for example 5,000 or -1,200.50.",
       "rate": "Enter the exchange rate, for example 48.25.",
       "note": "Keep the note under 500 characters.",
-      "choice": "Pick one of the options."
+      "choice": "Pick one of the options.",
+      "payee": "Use no more than 120 characters."
     }
   },
   "debts": {
@@ -620,6 +624,183 @@
         "closing": "Closing balance",
         "why": "Why"
       }
+    }
+  },
+  "audit": {
+    "title": "Expense audit",
+    "lead": "Repeated charges, possible duplicates, bank fees and categories that grew, found in your own recorded spending.",
+    "notice": "Findings compare your spending only with your own past months. Savings shown are estimates from the targets you set, not promises.",
+    "importCta": "Import a CSV file",
+    "addCta": "Add a transaction",
+    "emptyTitle": "Nothing to audit yet",
+    "emptyBody": "Import a bank or wallet statement as CSV, or add transactions with a payee, to see repeated charges and changes in your spending.",
+    "kinds": {
+      "recurring": "Repeated charge",
+      "duplicate": "Possible duplicate",
+      "category_rise": "Category up",
+      "bank_fees": "Bank fees"
+    },
+    "strength": {
+      "strong": "Clear pattern",
+      "likely": "Likely pattern"
+    },
+    "frequency": {
+      "weekly": "weekly",
+      "monthly": "monthly",
+      "yearly": "yearly"
+    },
+    "findings": {
+      "title": "To review",
+      "lead": "From your actual transactions between {from} and {to}.",
+      "none": "Nothing to review right now.",
+      "recurring": "Charged {frequency}, {count} times from {from} to {to}, usually <amount></amount>. About <monthly></monthly> a month.",
+      "duplicate": "Two charges of <amount></amount> in the same account within a day, to the same payee. Check whether one should be archived.",
+      "bank_fees": "{count, plural, one {# fee} other {# fees}} from {from} to {to}, <total></total> in all. About <monthly></monthly> a month.",
+      "category_rise": "From {from} to {to} you spent <amount></amount>, {pct}% more than your average of <baseline></baseline> over the three months before.",
+      "openTx": "Open charge {n}",
+      "rules": "Detector version {version}. A repeated charge needs at least 3 charges (2 for yearly) at a steady interval and an amount within 10%. A category is flagged when it is more than 25% and at least EGP 200 above its own 3-month average.",
+      "target": "Monthly target",
+      "targetHint": "What you aim to spend on this per month, lower than {baseline} {currency}. Enter 0 to stop it.",
+      "accept": "Accept with this target",
+      "snooze": "Remind me in 30 days",
+      "dismiss": "Not useful",
+      "reopen": "Review again"
+    },
+    "accepted": {
+      "title": "Accepted savings",
+      "lead": "Estimates: the current monthly amount minus your target.",
+      "none": "Accept a finding with a target to see the estimated saving here.",
+      "line": "Now <baseline></baseline> a month, target <target></target>: about <monthly></monthly> a month, <yearly></yearly> a year (estimate)."
+    },
+    "plan": {
+      "open": "Open the 30-day plan",
+      "create": "Start a 30-day plan from these targets",
+      "listTitle": "30-day plans",
+      "listItem": "Plan starting {date}",
+      "archived": "Archived",
+      "title": "30-day reduction plan",
+      "lead": "From {from} to {to}.",
+      "created": "Plan started. Progress updates from the transactions you record.",
+      "archivedNotice": "This plan is archived.",
+      "estimate": "Progress counts only the actual transactions recorded so far. Anything not recorded yet is not included, so treat it as an estimate.",
+      "days": "Day {elapsed} of 30",
+      "itemsTitle": "Targets",
+      "over": "Over target",
+      "within": "Within target",
+      "itemLine": "Spent <spent></spent> of a <target></target> target (it was <baseline></baseline> a month).",
+      "overBy": "Over by <amount></amount>.",
+      "leftLine": "<amount></amount> left within the target.",
+      "restore": "Restore plan",
+      "archive": "Archive plan",
+      "back": "Back to the audit"
+    },
+    "monthly": {
+      "title": "Spending by month",
+      "lead": "The last six complete financial months, expenses minus refunds.",
+      "none": "No spending recorded in these months.",
+      "category": "Category",
+      "total": "Total"
+    },
+    "setAside": {
+      "title": "Set aside",
+      "snoozed": "snoozed until {date}",
+      "dismissed": "marked not useful"
+    },
+    "decided": {
+      "accept": "Accepted. The estimated saving is shown below.",
+      "dismiss": "Set aside. It won't be shown again unless you review it.",
+      "snooze": "Snoozed for 30 days.",
+      "reopen": "Back in the list to review."
+    },
+    "errors": {
+      "column": "Choose a column.",
+      "file": "Choose a CSV file.",
+      "fileSize": "The file is larger than 2 MB. Split it and import each part.",
+      "empty": "The file has no rows to import.",
+      "tooManyRows": "The file has more than 5,000 rows. Split it and import each part.",
+      "nothingSelected": "No rows are selected to import.",
+      "target": "Enter an amount, for example 150. Enter 0 to stop it.",
+      "targetRange": "The target must be lower than the current monthly amount.",
+      "findingGone": "This finding no longer appears in your transactions. Refresh the page.",
+      "noAccepted": "Accept at least one finding with a target first."
+    },
+    "import": {
+      "title": "Import a CSV file",
+      "lead": "Bring in transactions from a bank or wallet statement. You map the columns, check a preview, then import. Each import can be undone.",
+      "imported": "{count, plural, one {# transaction imported} other {# transactions imported}}. You can undo the import below.",
+      "undone": "Import undone. Its transactions are archived and left every total.",
+      "privacy": "The file is read in your browser and sent to MIZAN only to read its rows. The file itself is not stored.",
+      "noAccountTitle": "Add an account first",
+      "noAccountBody": "Imported transactions belong to one of your accounts.",
+      "addAccount": "Add an account",
+      "historyTitle": "Past imports",
+      "historyLead": "Undo archives every transaction from that import.",
+      "historyEmpty": "No imports yet.",
+      "historyLine": "{count, plural, one {# transaction} other {# transactions}} into {account} · {date}",
+      "undoneBadge": "Undone",
+      "undo": "Undo import",
+      "mappingsTitle": "Saved column mappings",
+      "removeMapping": "Remove",
+      "columnN": "Column {n}",
+      "tooBig": "The file is larger than 2 MB. Split it and import each part.",
+      "none": "None",
+      "choose": "Choose…",
+      "step1": "1. Choose the file",
+      "account": "Import into",
+      "accountHint": "The account these transactions belong to.",
+      "file": "CSV file",
+      "fileHint": "Up to 2 MB and 5,000 rows.",
+      "encoding": "Text encoding",
+      "encodingHint": "If Arabic text looks garbled, try Windows Arabic.",
+      "encodings": {
+        "utf-8": "UTF-8 (most files)",
+        "windows-1256": "Windows Arabic (1256)"
+      },
+      "savedMapping": "Use a saved mapping",
+      "step2": "2. Match the columns",
+      "sample": "First rows of the file",
+      "hasHeader": "The first row has column names",
+      "dateCol": "Date column",
+      "dateFormat": "Date order",
+      "dateFormats": {
+        "dmy": "Day/Month/Year (31/12/2026)",
+        "ymd": "Year-Month-Day (2026-12-31)",
+        "mdy": "Month/Day/Year (12/31/2026)"
+      },
+      "amountMode": "Amounts are in",
+      "amountModes": {
+        "signed": "One column, with a sign",
+        "debit_credit": "Two columns: money out and money in"
+      },
+      "amountCol": "Amount column",
+      "negativeIs": "A negative amount means",
+      "negativeExpense": "Money out (expense)",
+      "negativeIncome": "Money in (income)",
+      "debitCol": "Money out column",
+      "creditCol": "Money in column",
+      "descCol": "Description or payee column",
+      "catCol": "Category column",
+      "fixErrors": "Some columns need attention. Check the fields marked above.",
+      "preview": "Preview",
+      "step3": "3. Check and import",
+      "counts": "{total} rows read: {valid} ready, {errors} with problems (skipped), {duplicates} likely already recorded (skipped unless you tick them).",
+      "line": "Row",
+      "check": "Check",
+      "defaultCategory": "No matching category: default used",
+      "rowErrors": {
+        "date": "Date not recognised.",
+        "amount": "Amount not recognised.",
+        "amount_zero": "Amount is zero.",
+        "amount_both": "Both money in and money out are filled.",
+        "columns": "Row has too few columns.",
+        "future": "Date is in the future."
+      },
+      "duplicateInclude": "Likely already recorded. Import anyway",
+      "ok": "Ready",
+      "previewLimited": "Showing the first {shown} rows plus every row that needs attention.",
+      "saveMappingAs": "Save this mapping as",
+      "saveMappingHint": "Optional. For example \"CIB statement\". Next time, choose it in step 1.",
+      "confirm": "{count, plural, one {Import # transaction} other {Import # transactions}}"
     }
   }
 }
